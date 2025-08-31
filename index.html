@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eigenvalues and Eigenvectors: An Interactive Guide</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Roboto:wght@400;500;700&display=swap');
+    </style>
+    
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script"></script>
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd; /* Royal Blue */
+            --secondary-color: #6A0DAD; /* Violet */
+            --success-color: #198754; /* Green */
+            --danger-color: #dc3545; /* Red */
+            --info-color: #0dcaf0; /* Cyan */
+            
+            --bg-light: #f8f9fa;
+            --bg-white: #ffffff;
+            --text-dark: #212529;
+            --text-muted: #6c757d;
+            
+            --border-color: #dee2e6;
+            --border-radius: 0.5rem;
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        }
+        
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+        
+        .header {
+            background-color: var(--bg-white);
+            color: var(--secondary-color); /* Applied violet here */
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            border: none;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 2.5rem auto;
+            padding: 0 1rem;
+        }
+        
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+            color: var(--secondary-color); /* Applied violet here */
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 0.75rem;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        h2 .icon {
+            margin-right: 1rem;
+            width: 32px;
+            height: 32px;
+            stroke: var(--primary-color);
+        }
+        
+        h3 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            color: var(--primary-color); /* Keep accents blue for contrast */
+            border: none;
+            font-size: 1.4rem;
+        }
+
+        h4 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            color: var(--secondary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 4rem 0;
+        }
+        
+        .problem-section, .quiz-section, .practice-section, .application-section {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+        
+        .problem-block {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            border-radius: var(--border-radius);
+        }
+
+        .solution {
+            background: rgba(25, 135, 84, 0.05);
+            border-left: 4px solid var(--success-color);
+            margin-top: 1.5rem;
+            border-radius: var(--border-radius);
+            padding: 1px 0;
+        }
+        
+        .properties {
+            background: rgba(13, 202, 240, 0.07);
+            border-left: 4px solid var(--info-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1.5rem;
+        }
+
+        /* Animation Styles */
+        .animation-container {
+            width: 100%; height: 250px; border-radius: var(--border-radius);
+            margin: 1.5rem 0; position: relative;
+            background-color: var(--bg-white);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+            background-image: linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+            background-size: 25px 25px; overflow: hidden;
+        }
+        .vector { position: absolute; left: 50%; top: 50%; width: 2px; height: 100px; background-color: #adb5bd; transform-origin: top; transition: transform 1s ease-in-out; }
+        .vector::after { content: ''; position: absolute; left: -4px; bottom: -2px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid #adb5bd; }
+        .eigenvector { background-color: var(--danger-color); }
+        .eigenvector::after { border-top-color: var(--danger-color); }
+        #v1 { transform: rotate(30deg); } #v2 { transform: rotate(110deg); } #v3 { transform: rotate(240deg); } #eigen-v { transform: rotate(70deg); }
+        .animation-container:hover #v1 { transform: rotate(50deg) scaleY(1.2); }
+        .animation-container:hover #v2 { transform: rotate(140deg) scaleY(0.8); }
+        .animation-container:hover #v3 { transform: rotate(210deg) scaleY(1.1); }
+        .animation-container:hover #eigen-v { transform: rotate(70deg) scaleY(1.6); }
+
+        /* Step-by-step reveal styles */
+        .step { display: none; padding: 0 1.5rem; }
+        .step.visible { display: block; animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal-btn {
+            display: inline-block; padding: 0.75rem 1.5rem; font-size: 1rem;
+            font-weight: 500; font-family: 'Poppins', sans-serif;
+            background-color: var(--secondary-color); color: white;
+            border: none; border-radius: var(--border-radius); cursor: pointer; margin-top: 1rem;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .reveal-btn:hover { background-color: #5808a1; transform: translateY(-2px); }
+        .reveal-btn:disabled { background-color: #6c757d; cursor: not-allowed; transform: none; }
+
+        /* Quiz Styles */
+        .quiz-question { background: var(--bg-light); padding: 1.5rem; margin: 1.5rem 0; border-radius: var(--border-radius); border: 1px solid var(--border-color); }
+        .quiz-question p { font-weight: 700; font-family: 'Roboto', sans-serif; margin-top:0; color: var(--secondary-color); }
+        .quiz-options label { display: block; margin: 0.5rem 0; padding: 1rem; border-radius: var(--border-radius); cursor: pointer; transition: all 0.2s; border:1px solid var(--border-color); }
+        .quiz-options label:hover { border-color: var(--primary-color); background-color: #e9ecef; }
+        .quiz-button {
+            display: block; width: 100%; padding: 1rem; font-size: 1.2rem;
+            font-family: 'Poppins', sans-serif; font-weight: 500;
+            background-color: var(--primary-color); color: white; border: none;
+            border-radius: var(--border-radius); cursor: pointer; margin-top: 1.5rem;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .quiz-button:hover { background-color: #0b5ed7; transform: translateY(-2px); }
+        #quiz-results { margin-top: 1.5rem; padding: 1.5rem; font-size: 1.5rem; font-weight: 700; text-align: center; border-radius: var(--border-radius); transition: background-color 0.5s;}
+        .feedback { font-style: italic; font-weight: 500; margin-left: 10px; }
+        .correct { color: var(--success-color); }
+        .incorrect { color: var(--danger-color); }
+    </style>
+</head>
+<body>
+    
+<header class="header">
+    <h1>Eigenvalues and Eigenvectors</h1>
+</header>
+
+<div class="container">
+    <section class="introduction-section">
+        <h2>
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 5.25a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0a1.5 1.5 0 013 0m0 0V6.75m0 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0a1.5 1.5 0 013 0m0 0V6.75m0 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0a1.5 1.5 0 013 0m0 0v-1.5m0 1.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m9.75-12.75c0 .02-.021.037-.037.037H6.787c-.016 0-.037-.017-.037-.037s.021-.037.037-.037h10.425c.016 0 .037.017.037.037z" /></svg>
+            Introduction and Definition
+        </h2>
+        <div class="properties">
+            <p>In linear algebra, an <b>eigenvector</b> of a linear transformation is a non-zero vector that changes by only a scalar factor when that linear transformation is applied to it. This scalar factor is the <b>eigenvalue</b>.</p>
+            <p>The core relationship is captured in the equation:$$ A\vec{v} = \lambda\vec{v} $$Where $A$ is a square matrix, $\vec{v}$ is the eigenvector, and $\lambda$ is the eigenvalue. To find them, we solve the <b>characteristic equation</b>:$$ \det(A - \lambda I) = 0 $$</p>
+        </div>
+        <h3>Geometric Meaning & Animation 💡</h3>
+        <p>Imagine a matrix $A$ transforming a whole space of vectors. Most vectors will be knocked off their original direction. However, some special vectors—the eigenvectors—will not change their direction at all. They only get stretched, shrunk, or flipped. The amount they stretch or shrink is the eigenvalue.</p>
+        <p><b>Hover over the animation below.</b> Notice how the gray vectors change direction, but the <b>red eigenvector</b> only gets longer along its original line.</p>
+        <div class="animation-container" aria-label="Animation showing vector transformation"><div id="v1" class="vector"></div><div id="v2" class="vector"></div><div id="eigen-v" class="vector eigenvector"></div><div id="v3" class="vector"></div></div>
+    </section>
+    
+    <section class="problem-section">
+        <h2>
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+            Solved Examples
+        </h2>
+        <div class="problem-block"><h3>Problem 1: Symmetric, Non-Repeated Eigenvalues</h3><div class="question-math">Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}$.</div><button class="reveal-btn" onclick="revealNextStep(this)">Show Solution</button><div class="solution"><div class="step"><h4>Step 1: Characteristic Equation</h4>$$ \det \begin{pmatrix} 2-\lambda & -1 & 0 \\ -1 & 2-\lambda & -1 \\ 0 & -1 & 2-\lambda \end{pmatrix} = 0 $$<p>Calculation leads to the polynomial: $(2-\lambda)(\lambda^2-4\lambda+2) = 0$.</p></div><div class="step"><h4>Step 2: Find Eigenvalues</h4><p>The eigenvalues are $\lambda_1 = 2$, and from the quadratic formula on the second term, $\lambda_{2,3} = \frac{4 \pm \sqrt{16-8}}{2}$, so $\lambda_2 = 2+\sqrt{2}$ and $\lambda_3 = 2-\sqrt{2}$.</p></div><div class="step"><h4>Step 3: Find Eigenvectors</h4><ul><li>For $\lambda_1 = 2$: Solving $(A-2I)\vec{v}=0$ gives $\vec{v}_1 = \begin{pmatrix} 1 \\ 0 \\ -1 \end{pmatrix}$.</li><li>For $\lambda_2 = 2+\sqrt{2}$: Solving $(A-(2+\sqrt{2})I)\vec{v}=0$ gives $\vec{v}_2 = \begin{pmatrix} 1 \\ -\sqrt{2} \\ 1 \end{pmatrix}$.</li><li>For $\lambda_3 = 2-\sqrt{2}$: Solving $(A-(2-\sqrt{2})I)\vec{v}=0$ gives $\vec{v}_3 = \begin{pmatrix} 1 \\ \sqrt{2} \\ 1 \end{pmatrix}$.</li></ul></div><div class="step"><h4>Step 4: Check Orthogonality</h4><p>Calculating the dot products confirms they are mutually orthogonal: $\vec{v}_1 \cdot \vec{v}_2 = 0$, $\vec{v}_1 \cdot \vec{v}_3 = 0$, $\vec{v}_2 \cdot \vec{v}_3 = 0$.</p></div></div></div>
+        <div class="problem-block"><h3>Problem 2: Symmetric, Repeated Eigenvalues</h3><div class="question-math">Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}$.</div><button class="reveal-btn" onclick="revealNextStep(this)">Show Solution</button><div class="solution"><div class="step"><h4>Step 1: Find Eigenvalues</h4><p>The characteristic equation is $-(\lambda-4)(\lambda-1)^2 = 0$.</p><p>The eigenvalues are $\lambda_1 = 4$ (multiplicity 1) and $\lambda_2 = 1$ (multiplicity 2).</p></div><div class="step"><h4>Step 2: Find Eigenvector for $\lambda_1 = 4$</h4><p>Solving $(A-4I)\vec{v}=0$ gives a single linearly independent eigenvector, $\vec{v}_1 = \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}$.</p></div><div class="step"><h4>Step 3: Find Eigenspace for $\lambda_2 = 1$</h4><p>Solving $(A-I)\vec{v}=0$ gives the single equation $x+y+z=0$. This is the equation of a plane, which is a 2-dimensional eigenspace. We need to find two orthogonal vectors in this plane.</p></div><div class="step"><h4>Step 4: Find Orthogonal Eigenvectors for $\lambda_2 = 1$</h4><ol><li><b>Pick an easy first vector:</b> Let $z=0$, then $x=-y$. We choose $\vec{v}_2 = \begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix}$.</li><li><b>Find a second vector orthogonal to the first:</b> We need a vector $\vec{v}_3 = (a, b, c)$ that satisfies both $a+b+c=0$ (in the plane) and $\vec{v}_2 \cdot \vec{v}_3 = a-b=0$ (orthogonal to $\vec{v}_2$). From $a=b$ and $a+a+c=0$, we get $c=-2a$. Choosing $a=1$ gives $\vec{v}_3 = \begin{pmatrix} 1 \\ 1 \\ -2 \end{pmatrix}$.</li></ol></div><div class="step"><h4>Step 5: Conclusion</h4><p>We successfully found a full basis of three mutually orthogonal eigenvectors: $\vec{v}_1, \vec{v}_2, \vec{v}_3$.</p></div></div></div>
+        
+        <div class="problem-block"><h3>Problem 3: Non-Symmetric, Non-Repeated Eigenvalues</h3><div class="question-math">Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 4 & 0 & 1 \\ -2 & 1 & 0 \\ -2 & 0 & 1 \end{pmatrix}$.</div><button class="reveal-btn" onclick="revealNextStep(this)">Show Solution</button><div class="solution"><div class="step"><h4>Step 1: Characteristic Equation</h4>$$ \det(A - \lambda I) = \det \begin{pmatrix} 4-\lambda & 0 & 1 \\ -2 & 1-\lambda & 0 \\ -2 & 0 & 1-\lambda \end{pmatrix} = 0 $$</div><div class="step"><h4>Step 2: Calculate the Determinant</h4>$$ (1-\lambda) [ (4-\lambda)(1-\lambda) + 2 ] = 0 \Rightarrow (1-\lambda) (\lambda^2 - 5\lambda + 6) = 0 $$<p>The factored form is $(1-\lambda)(\lambda-2)(\lambda-3) = 0$.</p></div><div class="step"><h4>Step 3: Find Eigenvalues</h4><p>The eigenvalues are distinct: $\lambda_1 = 1, \lambda_2 = 2, \lambda_3 = 3$.</p></div><div class="step"><h4>Step 4: Find Eigenvectors</h4><ul><li>For $\lambda_1 = 1$: Solving $(A-I)\vec{v}=0$ gives $\vec{v}_1 = \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}$.</li><li>For $\lambda_2 = 2$: Solving $(A-2I)\vec{v}=0$ gives $\vec{v}_2 = \begin{pmatrix} 1 \\ -2 \\ -2 \end{pmatrix}$.</li><li>For $\lambda_3 = 3$: Solving $(A-3I)\vec{v}=0$ gives $\vec{v}_3 = \begin{pmatrix} 1 \\ -1 \\ -1 \end{pmatrix}$.</li></ul></div></div></div>
+
+        <div class="problem-block"><h3>Problem 4: Non-Symmetric, Repeated Eigenvalues</h3><div class="question-math">Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 2 \end{pmatrix}$.</div><button class="reveal-btn" onclick="revealNextStep(this)">Show Solution</button><div class="solution"><div class="step"><h4>Step 1: Find Eigenvalues</h4><p>Since the matrix is upper-triangular, the eigenvalues are its diagonal entries. The characteristic equation is $(1-\lambda)^2(2-\lambda)=0$.</p><p>The eigenvalues are $\lambda_1 = 2$ (multiplicity 1) and $\lambda_2 = 1$ (multiplicity 2).</p></div><div class="step"><h4>Step 2: Find Eigenvector for $\lambda_1 = 2$</h4><p>Solving $(A-2I)\vec{v}=0$ gives $\vec{v}_1 = \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}$.</p></div><div class="step"><h4>Step 3: Find Eigenvector(s) for $\lambda_2 = 1$</h4><p>Solving $(A-I)\vec{v}=0$ gives the equations $y=0$ and $z=0$. This leaves $x$ as the only free variable. We can only form one linearly independent eigenvector: $\vec{v}_2 = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}$.</p></div><div class="step"><h4>Step 4: Conclusion</h4><p>For the eigenvalue $\lambda=1$, the algebraic multiplicity is 2, but the geometric multiplicity (the number of independent eigenvectors we could find) is only 1. Since they are not equal, this matrix is <b>not diagonalizable</b>.</p></div></div></div>
+    </section>
+    
+    <section class="application-section">
+        <h2>
+             <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v.316a9 9 0 005.214 7.932c.132.06.27.112.413.158.825.263 1.67.422 2.546.422h.013a18.157 18.157 0 001.625-.062c.504-.055.992-.12 1.465-.203 1.056-.191 2.036-.506 2.913-1.009A18.151 18.151 0 0022.5 12c0-1.06-.118-2.103-.347-3.102a18.123 18.123 0 00-1.28-3.033 18.154 18.154 0 00-2.043-2.624c-1.12-1.028-2.43-1.843-3.868-2.457L14.25 6.087zM8.25 6.087c0-.355-.186-.676-.401-.959-.221-.29-.349-.634-.349-1.003 0-1.036 1.007-1.875 2.25-1.875s2.25.84 2.25 1.875c0 .369-.128.713-.349 1.003-.215.283-.401.604-.401.959v.316a9.005 9.005 0 01-5.214 7.932c-.132.06-.27.112-.413.158-.825.263-1.67.422-2.546.422H4.487A18.157 18.157 0 012.862 18c-.504-.055-.992-.12-1.465-.203-1.056-.191-2.036-.506-2.913-1.009A18.151 18.151 0 01-2.25 12c0-1.06.118-2.103.347-3.102a18.123 18.123 0 011.28-3.033 18.154 18.154 0 012.043-2.624c1.12-1.028 2.43-1.843 3.868-2.457L8.25 6.087z" /></svg>
+            Applications in Engineering
+        </h2>
+        <div class="application-block"><h3>Mechanical & Structural Engineering: Vibration and Buckling</h3><p>Objects have <b>natural frequencies</b> at which they prefer to vibrate. If an external force excites a system at one of these frequencies, resonance can occur, leading to catastrophic failure. Eigenvalue analysis is used to find these critical frequencies.</p><ul><li><b>Eigenvalues:</b> Represent the squares of the natural frequencies of the system.</li><li><b>Eigenvectors:</b> Represent the corresponding <b>mode shapes</b>, showing the pattern of movement for each frequency.</li></ul></div>
+        <div class="application-block"><h3>An Engineering Real-World Problem: A Spring-Mass System</h3><p>For a system of masses and springs, the motion is described by $M\ddot{\vec{x}} + K\vec{x} = 0$. This is transformed into the eigenvalue problem $K\vec{v} = \lambda\vec{v}$, where $\lambda = \omega^2$ (the square of the natural frequency).</p><p>For a system with stiffness matrix $K = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$: </p><ul><li>The eigenvalues are $\lambda_1 = 1$ and $\lambda_2 = 3$. This means the natural frequencies are $\omega_1 = \sqrt{1} = 1$ rad/s and $\omega_2 = \sqrt{3}$ rad/s.</li><li>The eigenvectors (mode shapes) are $\vec{v}_1 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$ (masses move together) and $\vec{v}_2 = \begin{pmatrix} 1 \\ -1 \end{pmatrix}$ (masses move opposite).</li></ul></div>
+    </section>
+    
+    <section class="quiz-section">
+        <h2>
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>
+            Test Your Knowledge
+        </h2>
+        <div id="quiz-container">
+            <div class="quiz-question" id="q1-container"><p>1. An eigenvector $\vec{v}$ of a matrix $A$ is a vector that...</p><div class="quiz-options"><label><input type="radio" name="q1" value="a"> ...is always the zero vector.</label><label><input type="radio" name="q1" value="b"> ...only gets scaled when transformed by A.</label><label><input type="radio" name="q1" value="c"> ...is always orthogonal to other eigenvectors.</label></div><span class="feedback" id="q1-feedback"></span></div>
+            <div class="quiz-question" id="q2-container"><p>2. True or False: The eigenvalues of a real symmetric matrix can be complex numbers.</p><div class="quiz-options"><label><input type="radio" name="q2" value="a"> True</label><label><input type="radio" name="q2" value="b"> False</label></div><span class="feedback" id="q2-feedback"></span></div>
+            <div class="quiz-question" id="q3-container"><p>3. What are the eigenvalues of the matrix $A = \begin{pmatrix} 5 & 1 & 2 \\ 0 & -3 & 4 \\ 0 & 0 & 5 \end{pmatrix}$?</p><div class="quiz-options"><label><input type="radio" name="q3" value="a"> 5, 1, 2</label><label><input type="radio" name="q3" value="b"> 5, -3, 5</label><label><input type="radio" name="q3" value="c"> You can't tell without calculation.</label></div><span class="feedback" id="q3-feedback"></span></div>
+            <div class="quiz-question" id="q4-container"><p>4. A square matrix is guaranteed to be NOT diagonalizable if...</p><div class="quiz-options"><label><input type="radio" name="q4" value="a"> ...it is symmetric.</label><label><input type="radio" name="q4" value="b"> ...it has a repeated eigenvalue.</label><label><input type="radio" name="q4" value="c"> ...its geometric multiplicity is less than its algebraic multiplicity for an eigenvalue.</label></div><span class="feedback" id="q4-feedback"></span></div>
+            <div class="quiz-question" id="q5-container"><p>5. If $\vec{v}$ is an eigenvector of $A$ with eigenvalue $\lambda=3$, what is $A\vec{v}$ equal to?</p><div class="quiz-options"><label><input type="radio" name="q5" value="a"> $3\vec{v}$</label><label><input type="radio" name="q5" value="b"> $\vec{v}/3$</label><label><input type="radio" name="q5" value="c"> $A/3$</label></div><span class="feedback" id="q5-feedback"></span></div>
+        </div>
+        <button class="quiz-button" onclick="checkQuiz()">Check Answers</button>
+        <div id="quiz-results"></div>
+    </section>
+    
+    <section class="practice-section">
+        <h2>
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" /></svg>
+            Practice Problems
+        </h2>
+        <div class="problem-block"><h3>Practice 1: Non-Symmetric</h3><div class="question-math">Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 2 & 0 \\ -1 & 0 & 3 \end{pmatrix}$.</div></div>
+        <div class="problem-block"><h3>Practice 2: Non-Symmetric, Repeated Eigenvalue</h3><div class="question-math">Find the eigenvalues and eigenvectors for $A = \begin{pmatrix} 2 & 1 & 1 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$ and determine if it is diagonalizable.</div></div>
+        <div class="problem-block"><h3>Practice 3: Symmetric</h3><div class="question-math">Find the eigenvalues and eigenvectors for $A = \begin{pmatrix} 1 & 2 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 3 \end{pmatrix}$. Verify the eigenvectors are orthogonal.</div></div>
+        <div class="problem-block"><h3>Practice 4: Symmetric, Repeated Eigenvalue</h3><div class="question-math">Find a full set of orthogonal eigenvectors for $A = \begin{pmatrix} 1 & 0 & -1 \\ 0 & 2 & 0 \\ -1 & 0 & 1 \end{pmatrix}$.</div></div>
+    </section>
+</div>
+
+<script>
+    function revealNextStep(button) {
+        const problemBlock = button.closest('.problem-block');
+        const steps = problemBlock.querySelectorAll('.solution .step');
+        let currentStepIndex = parseInt(problemBlock.dataset.currentStep || 0);
+        if (currentStepIndex < steps.length) {
+            steps[currentStepIndex].classList.add('visible');
+            problemBlock.dataset.currentStep = currentStepIndex + 1;
+            if (currentStepIndex === 0) {
+                button.textContent = 'Next Step';
+            }
+        }
+        if (parseInt(problemBlock.dataset.currentStep) >= steps.length) {
+            button.textContent = 'All Steps Revealed';
+            button.disabled = true;
+        }
+    }
+    function checkQuiz() {
+        const answers = { q1: 'b', q2: 'b', q3: 'b', q4: 'c', q5: 'a' };
+        let score = 0;
+        const totalQuestions = Object.keys(answers).length;
+        for (const q in answers) {
+            const questionContainer = document.getElementById(q + '-container');
+            const feedbackSpan = document.getElementById(q + '-feedback');
+            const selectedOption = document.querySelector(`input[name="${q}"]:checked`);
+            feedbackSpan.textContent = '';
+            questionContainer.style.border = '1px solid var(--border-color)';
+            if (selectedOption) {
+                if (selectedOption.value === answers[q]) {
+                    score++;
+                    feedbackSpan.textContent = 'Correct! ✅';
+                    feedbackSpan.className = 'feedback correct';
+                    questionContainer.style.border = '2px solid var(--success-color)';
+                } else {
+                    feedbackSpan.textContent = 'Incorrect. ❌';
+                    feedbackSpan.className = 'feedback incorrect';
+                    questionContainer.style.border = '2px solid var(--danger-color)';
+                }
+            } else {
+                 feedbackSpan.textContent = 'No answer selected.';
+                 feedbackSpan.className = 'feedback incorrect';
+                 questionContainer.style.border = '2px solid #fd7e14';
+            }
+        }
+        const resultsDiv = document.getElementById('quiz-results');
+        resultsDiv.textContent = `Your Score: ${score} out of ${totalQuestions}`;
+        if (score === totalQuestions) {
+            resultsDiv.style.backgroundColor = 'var(--success-color)';
+            resultsDiv.style.color = 'white';
+        } else {
+            resultsDiv.style.backgroundColor = 'var(--danger-color)';
+            resultsDiv.style.color = 'white';
+        }
+    }
+</script>
+
+</body>
+</html>
